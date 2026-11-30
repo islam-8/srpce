@@ -1,0 +1,36 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Coverage reports
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Packaging and virtual environments
+*.egg-info/
+build/
+dist/
+.eggs/
+.venv/
+venv/
+env/
+.env
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# containerlab runtime state (created next to the topology file by `containerlab deploy`)
+clab-*/
+.*.clab.yml.bak
+
+# Scratch output of manual experiments
+/out/

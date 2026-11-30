@@ -1,0 +1,147 @@
+# carrier-core-8: a dual-plane SR-MPLS backbone used by the docs, tests and the lab.
+#
+#                 plane A (top)                 pe3 / p3 / pe2
+#            +---- p2 ------- pe3 ------- p3 ----+
+#            |      \                     |      |
+#          pe1       \ chord (low latency) |      pe2
+#            |        \                   |      |
+#            +---- p1 ------- pe4 ------- p4 ----+
+#                 plane B (bottom)
+#
+# - Links L04..L08 form the 40G ring; access, cross and chord links are 100G.
+# - Links L05 and L07 share one fibre duct (SRLG 10): a single dig-up takes out one link in
+#   each plane, which is exactly the failure that plane-level redundancy does not survive.
+# - The chord L09 is expensive in the IGP (metric 25) but has the lowest propagation delay.
+# - pe1 has two parallel circuits to p2 (L02 metric 10, L12 metric 15) that share one duct
+#   (SRLG 20). Plain link protection can use L12 as the backup of L02 (an adjacency-SID repair);
+#   SRLG protection must not, because one duct cut takes out both.
+# - IGP metric = TE metric unless stated otherwise; delay is one-way propagation in microseconds.
+name: carrier-core-8
+
+srgb:
+  start: 16000
+  end: 23999
+adj_sid_base: 24000
+
+nodes:
+  - {name: pe1, router_id: 10.0.0.1,  sid_index: 1,  role: PE, msd: 8, site: West}
+  - {name: pe2, router_id: 10.0.0.2,  sid_index: 2,  role: PE, msd: 8, site: East}
+  - {name: pe3, router_id: 10.0.0.3,  sid_index: 3,  role: PE, msd: 4, site: North}
+  - {name: pe4, router_id: 10.0.0.4,  sid_index: 4,  role: PE, msd: 4, site: South}
+  - {name: p1,  router_id: 10.0.0.11, sid_index: 11, role: P,  msd: 8, site: West}
+  - {name: p2,  router_id: 10.0.0.12, sid_index: 12, role: P,  msd: 8, site: West}
+  - {name: p3,  router_id: 10.0.0.13, sid_index: 13, role: P,  msd: 8, site: East}
+  - {name: p4,  router_id: 10.0.0.14, sid_index: 14, role: P,  msd: 8, site: East}
+
+links:
+  - id: L01
+    a: {node: pe1, interface: eth1}
+    b: {node: p1,  interface: eth1}
+    subnet: 10.10.1.0/31
+    igp_metric: 10
+    delay_us: 500
+    bandwidth_mbps: 100000
+    affinity: [plane-b]
+
+  - id: L02
+    a: {node: pe1, interface: eth2}
+    b: {node: p2,  interface: eth1}
+    subnet: 10.10.2.0/31
+    igp_metric: 10
+    delay_us: 500
+    bandwidth_mbps: 100000
+    affinity: [plane-a]
+    srlg: [20]
+
+  - id: L03
+    a: {node: p1, interface: eth2}
+    b: {node: p2, interface: eth2}
+    subnet: 10.10.3.0/31
+    igp_metric: 10
+    delay_us: 1000
+    bandwidth_mbps: 100000
+    affinity: [interplane]
+
+  - id: L04
+    a: {node: p2,  interface: eth3}
+    b: {node: pe3, interface: eth1}
+    subnet: 10.10.4.0/31
+    igp_metric: 10
+    delay_us: 2000
+    bandwidth_mbps: 40000
+    affinity: [plane-a]
+
+  - id: L05
+    a: {node: pe3, interface: eth2}
+    b: {node: p3,  interface: eth1}
+    subnet: 10.10.5.0/31
+    igp_metric: 10
+    delay_us: 2000
+    bandwidth_mbps: 40000
+    affinity: [plane-a]
+    srlg: [10]
+
+  - id: L06
+    a: {node: p3, interface: eth2}
+    b: {node: p4, interface: eth1}
+    subnet: 10.10.6.0/31
+    igp_metric: 10
+    delay_us: 1000
+    bandwidth_mbps: 100000
+    affinity: [interplane]
+
+  - id: L07
+    a: {node: p4,  interface: eth2}
+    b: {node: pe4, interface: eth1}
+    subnet: 10.10.7.0/31
+    igp_metric: 10
+    delay_us: 2000
+    bandwidth_mbps: 40000
+    affinity: [plane-b]
+    srlg: [10]
+
+  - id: L08
+    a: {node: pe4, interface: eth2}
+    b: {node: p1,  interface: eth3}
+    subnet: 10.10.8.0/31
+    igp_metric: 10
+    delay_us: 2000
+    bandwidth_mbps: 40000
+    affinity: [plane-b]
+
+  - id: L09
+    a: {node: p2, interface: eth4}
+    b: {node: p4, interface: eth3}
+    subnet: 10.10.9.0/31
+    igp_metric: 25
+    delay_us: 3000
+    bandwidth_mbps: 100000
+    affinity: [lowlat]
+
+  - id: L10
+    a: {node: pe2, interface: eth1}
+    b: {node: p3,  interface: eth3}
+    subnet: 10.10.10.0/31
+    igp_metric: 10
+    delay_us: 500
+    bandwidth_mbps: 100000
+    affinity: [plane-a]
+
+  - id: L11
+    a: {node: pe2, interface: eth2}
+    b: {node: p4,  interface: eth4}
+    subnet: 10.10.11.0/31
+    igp_metric: 10
+    delay_us: 500
+    bandwidth_mbps: 100000
+    affinity: [plane-b]
+
+  - id: L12
+    a: {node: pe1, interface: eth3}
+    b: {node: p2,  interface: eth5}
+    subnet: 10.10.12.0/31
+    igp_metric: 15
+    delay_us: 700
+    bandwidth_mbps: 100000
+    affinity: [plane-a]
+    srlg: [20]

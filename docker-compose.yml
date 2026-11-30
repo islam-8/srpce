@@ -1,0 +1,36 @@
+# Run the REST API against ./examples (edit and POST /v1/topology/reload).
+#   docker compose up --build
+services:
+  srpce:
+    build: .
+    image: srpce:1.0.0
+    command:
+      - serve
+      - -t
+      - /data/backbone.yaml
+      - -d
+      - /data/demands.yaml
+      - -i
+      - /data/intents.yaml
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+    ports:
+      # Bound to localhost: API has no auth. Put TLS/auth proxy in front.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./examples:/data:ro
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  default:
+    ipam:
+      config:
+        # Avoid overlapping containerlab's 172.20.20.0/24 subnet.
+        - subnet: 172.30.0.0/24

@@ -1,0 +1,3 @@
+# Normalise line endings: configuration, templates and shell scripts must always use LF,
+# otherwise FRR, bash and Jinja see stray carriage returns on Windows checkouts.
+* text=auto eol=lf

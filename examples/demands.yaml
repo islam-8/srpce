@@ -1,0 +1,17 @@
+# Peak-hour traffic matrix for carrier-core-8 (rates in Mbps).
+# Healthy-state utilisation peaks at 64.8 % (p2->pe3 on the 40G ring). Operators usually plan
+# healthy links below ~60 % so that one failure does not saturate the survivors; try
+#   srpce place -t examples/backbone.yaml -d examples/demands.yaml --max-util 0.6
+demands:
+  - {name: d01, src: pe1, dst: pe2, mbps: 28000}
+  - {name: d02, src: pe2, dst: pe1, mbps: 22400}
+  - {name: d03, src: pe1, dst: pe3, mbps: 9800}
+  - {name: d04, src: pe3, dst: pe1, mbps: 7000}
+  - {name: d05, src: pe2, dst: pe4, mbps: 8400}
+  - {name: d06, src: pe4, dst: pe2, mbps: 8400}
+  - {name: d07, src: pe3, dst: pe4, mbps: 4900}
+  - {name: d08, src: pe4, dst: pe3, mbps: 4200}
+  - {name: d09, src: pe1, dst: pe4, mbps: 5600}
+  - {name: d10, src: pe4, dst: pe1, mbps: 5600}
+  - {name: d11, src: pe2, dst: pe3, mbps: 6300}
+  - {name: d12, src: pe3, dst: pe2, mbps: 4900}

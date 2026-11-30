@@ -1,0 +1,27 @@
+{% if policies %}
+! SR-TE policies computed by SRPCE (explicit candidate paths, MPLS labels)
+segment-routing
+ traffic-eng
+{% for pol in policies %}
+{% for cand in pol.candidates %}
+  ! {{ pol.name }} / {{ cand.name }}: {{ cand.comment }}
+  segment-list {{ cand.segment_list }}
+{% for hop in cand.hops %}
+   index {{ hop.index }} mpls label {{ hop.label }}
+{% endfor %}
+  exit
+{% endfor %}
+{% endfor %}
+{% for pol in policies %}
+  policy color {{ pol.color }} endpoint {{ pol.endpoint_ip }}
+   name {{ pol.name }}
+   binding-sid {{ pol.bsid }}
+{% for cand in pol.candidates %}
+   candidate-path preference {{ cand.preference }} name {{ cand.name }} explicit segment-list {{ cand.segment_list }}
+{% endfor %}
+  exit
+{% endfor %}
+ exit
+exit
+!
+{% endif %}

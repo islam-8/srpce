@@ -1,0 +1,61 @@
+# SR policy intents for carrier-core-8. `srpce compile` turns each intent into an SR policy whose
+# candidate paths carry verified segment lists, then renders vendor configuration.
+#
+# Candidate-path preferences: primary 200, backup 100, igp-fallback 50 (highest wins).
+policies:
+  # Latency-critical service: lowest propagation delay (uses the low-latency chord), delay budget
+  # 7 ms, with an SRLG-diverse backup so one duct cut cannot take down both paths.
+  - name: PE1-PE2-LOWLAT
+    headend: pe1
+    endpoint: pe2
+    color: 100
+    bandwidth_mbps: 10000
+    constraints:
+      metric: delay
+      max_delay_us: 7000
+    disjoint: srlg
+    fallback_igp: true
+
+  # Plane pinning: the return direction may only use plane-B links.
+  - name: PE2-PE1-PLANE-B
+    headend: pe2
+    endpoint: pe1
+    color: 200
+    bandwidth_mbps: 8000
+    constraints:
+      include_any: [plane-b]
+    fallback_igp: true
+
+  # Duct avoidance: keep this service off every link in SRLG 10.
+  - name: PE3-PE4-AVOID-SRLG10
+    headend: pe3
+    endpoint: pe4
+    color: 300
+    bandwidth_mbps: 2000
+    constraints:
+      exclude_srlgs: [10]
+
+  # Maintenance on L02: steer pe1->pe3 over the parallel circuit L12. Only an adjacency SID can
+  # select one specific link of a pair of parallel links.
+  - name: PE1-PE3-AVOID-L02
+    headend: pe1
+    endpoint: pe3
+    color: 400
+    bandwidth_mbps: 1000
+    constraints:
+      exclude_links: [L02]
+
+  # Waypoint: traffic to pe4 must transit p2 first.
+  - name: PE1-PE4-VIA-P2
+    headend: pe1
+    endpoint: pe4
+    color: 500
+    constraints:
+      via: [p2]
+
+  # Best effort across both planes: one node SID sprays over every equal-cost path.
+  - name: PE1-PE2-BEST-EFFORT
+    headend: pe1
+    endpoint: pe2
+    color: 10
+    encode: ecmp-safe

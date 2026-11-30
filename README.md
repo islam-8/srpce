@@ -1,5 +1,6 @@
 # SRPCE: Segment Routing Path Computation & TI-LFA Resilience Planner
 
+[![CI](https://github.com/islam-8/srpce/actions/workflows/ci.yml/badge.svg)](https://github.com/islam-8/srpce/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![Typed: mypy strict](https://img.shields.io/badge/typed-mypy%20strict-informational.svg)

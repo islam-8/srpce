@@ -96,7 +96,7 @@ jobs:
       - name: Smoke test the API
         run: |
           docker run -d --name srpce -p 8080:8080 srpce:ci
-          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/healthz
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/healthz
           curl -fsS -X POST http://127.0.0.1:8080/v1/paths \
             -H 'content-type: application/json' \
             -d '{"src": "pe1", "dst": "pe2", "constraints": {"metric": "delay"}}'

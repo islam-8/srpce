@@ -4,7 +4,7 @@
 #   docker build -t srpce:1.0.0 .
 #   docker run --rm -p 127.0.0.1:8080:8080 srpce:1.0.0
 # Interactive API documentation is then served at http://127.0.0.1:8080/docs
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
